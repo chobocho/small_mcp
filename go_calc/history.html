@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>go_calc 작업 이력</title></head>
+<body>
+<h1>go_calc 작업 이력</h1>
+
+<h2>2026-12-12 — 정밀도 개선 (A+B)</h2>
+<ul>
+  <li>버그 수정: 1e-12 미만 값을 무조건 0으로 만들던 절대 기준 제거 → <code>1e-15</code>, <code>6.6e-34</code> 정상 출력</li>
+  <li>A: 덧셈/뺄셈·삼각함수 결과에만 피연산자 크기 대비 상대 기준(약 8.9e-16배)으로 0 처리 (<code>sin(pi)</code>, <code>0.1+0.2-0.3</code> → 0)</li>
+  <li>A: 유효숫자 옵션 추가 — MCP <code>digits</code>, CLI <code>-digits</code> (1~17, 기본 15)</li>
+  <li>B: 파서를 AST 구조로 변경, 순수 정수식은 <code>math/big</code>으로 정확 계산 (<code>2^53+1</code>, <code>fact(25)</code> 등)</li>
+  <li>B: 나누어떨어지지 않는 나눗셈·음수 지수·상수·실수 포함 시 float로 자동 전환, 결과 4096비트 초과 시에도 전환</li>
+  <li>테스트 25건 추가, go vet/test 통과, CLI·MCP 실제 호출 확인</li>
+</ul>
+
+<h2>2026-12-12 — CLI 모드 추가</h2>
+<ul>
+  <li>인자로 식을 주면 서버 대신 바로 계산 후 종료: <code>go_calc.exe "sqrt(2)"</code></li>
+  <li><code>-deg</code> 플래그, <code>-</code> 인자로 표준입력 줄 단위 계산, <code>--</code>로 음수 시작 식 처리</li>
+  <li>오류는 stderr 출력 + 종료 코드 1, 인자 없으면 기존처럼 MCP 서버 실행</li>
+  <li>README에 CLI 사용법 추가, go vet/test 및 실제 실행 확인</li>
+</ul>
+
+<h2>2026-12-12 — 계산기 MCP 서버 최초 구현</h2>
+<ul>
+  <li>외부 의존성 없이 Go 표준 라이브러리만으로 MCP 서버 구현 (Streamable HTTP, JSON-RPC 2.0)</li>
+  <li>엔드포인트: <code>http://127.0.0.1:9908/mcp</code> (<code>-addr</code> 플래그로 변경 가능)</li>
+  <li>지원 메서드: initialize, ping, tools/list, tools/call, 알림(202 응답)</li>
+  <li>도구 <code>calc</code> 1개: 여러 식 배치 계산, <code>deg</code> 옵션으로 도 단위 삼각함수</li>
+  <li>재귀 하강 파서: + - * / % ^, 괄호, 단항 부호, 과학적 표기법(1e3)</li>
+  <li>함수: 삼각/역삼각/쌍곡선, sqrt, cbrt, ln, log(x,base), log10, log2, exp, pow, abs, floor, ceil, round, trunc, sign, min, max, hypot, fact, rad, deg</li>
+  <li>상수: pi, e, tau, phi, inf</li>
+  <li>파일: main.go(MCP 서버), calc.go(수식 엔진), calc_test.go(테스트), README.md, .gitignore</li>
+  <li>검증: go vet / go test 통과, curl로 initialize·tools/call 실제 호출 확인</li>
+</ul>
+</body>
+</html>
