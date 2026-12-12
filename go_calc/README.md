@@ -6,8 +6,11 @@
 ```
 go build -o go_calc.exe .
 ./go_calc.exe                    # http://127.0.0.1:9908/mcp
-./go_calc.exe -addr 127.0.0.1:9000
+./go_calc.exe -p 9000                # 포트 지정
+./go_calc.exe -host 0.0.0.0 -p 9000  # 외부 접근 허용 (주의)
 ```
+
+이미 같은 포트를 사용 중이면 (예: 다른 go_calc 실행 중) 메시지 없이 종료 코드 0으로 조용히 종료합니다.
 
 ## 셸에서 바로 계산 (CLI 모드)
 ```

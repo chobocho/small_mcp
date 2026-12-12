@@ -8,9 +8,12 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 )
 
 const protocolVersion = "2025-06-18"
@@ -154,11 +157,12 @@ func runCLI(exprs []string, deg bool, digits int) int {
 }
 
 func main() {
-	addr := flag.String("addr", "127.0.0.1:9908", "listen address (server mode)")
+	host := flag.String("host", "127.0.0.1", "listen host (server mode)")
+	port := flag.Int("p", 9908, "listen port (server mode)")
 	deg := flag.Bool("deg", false, "use degrees for trig (CLI mode)")
 	digits := flag.Int("digits", DefaultDigits, "significant digits 1-17 (CLI mode)")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage:\n  go_calc [-addr host:port]        run MCP server\n  go_calc [-deg] [-digits N] [--] expr ...  evaluate expressions\n  go_calc [-deg] [-digits N] -                 evaluate lines from stdin")
+		fmt.Fprintln(os.Stderr, "usage:\n  go_calc [-p port] [-host host]              run MCP server\n  go_calc [-deg] [-digits N] [--] expr ...    evaluate expressions\n  go_calc [-deg] [-digits N] -                evaluate lines from stdin")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -166,8 +170,23 @@ func main() {
 	if flag.NArg() > 0 {
 		os.Exit(runCLI(flag.Args(), *deg, *digits))
 	}
+	if *port < 1 || *port > 65535 {
+		fmt.Fprintf(os.Stderr, "invalid port: %d\n", *port)
+		os.Exit(2)
+	}
+
+	addr := net.JoinHostPort(*host, strconv.Itoa(*port))
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		// Port already taken (e.g. another go_calc instance): exit quietly.
+		if c, derr := net.DialTimeout("tcp", addr, time.Second); derr == nil {
+			c.Close()
+			os.Exit(0)
+		}
+		log.Fatal(err)
+	}
 
 	http.HandleFunc("/mcp", mcpHandler)
-	fmt.Printf("go_calc MCP server listening on http://%s/mcp\n", *addr)
-	log.Fatal(http.ListenAndServe(*addr, nil))
+	fmt.Printf("go_calc MCP server listening on http://%s/mcp\n", addr)
+	log.Fatal(http.Serve(ln, nil))
 }
