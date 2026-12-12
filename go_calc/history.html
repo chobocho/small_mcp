@@ -4,6 +4,14 @@
 <body>
 <h1>go_calc 작업 이력</h1>
 
+<h2>2026-12-12 — 후위 팩토리얼 연산자 <code>!</code> 추가</h2>
+<ul>
+  <li><code>10!</code>, <code>(2+3)!</code>, <code>3!!</code>(=(3!)!) 지원 — 내부적으로 <code>fact(n)</code>과 같은 노드라 정확한 정수 계산 경로 공유</li>
+  <li>우선순위: <code>!</code>가 <code>^</code>·단항 부호보다 먼저 적용 (<code>-3!</code> = -6, <code>2^3!</code> = 64, <code>3!^2</code> = 36)</li>
+  <li>음수·실수 팩토리얼(<code>(-1)!</code>, <code>2.5!</code>)은 domain error</li>
+  <li>MCP 도구 설명·README에 <code>!</code> 반영, 테스트 9건 + 오류 케이스 3건 추가, go vet/test 통과</li>
+</ul>
+
 <h2>2026-12-12 — 포트 옵션 변경 커밋 및 main 푸시</h2>
 <ul>
   <li>포트 옵션·중복 실행 처리·이력 갱신을 main에 직접 커밋 후 푸시</li>

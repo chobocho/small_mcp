@@ -82,6 +82,16 @@ func TestCalc(t *testing.T) {
 		{"-7 % 3", false, 0, "-1"},
 		{"10/2", false, 0, "5"},
 		{"max(3, 2^70)", false, 0, "1180591620717411303424"},
+		// postfix factorial
+		{"10!", false, 0, "3628800"},
+		{"0!", false, 0, "1"},
+		{"(2+3)!", false, 0, "120"},
+		{"-3!", false, 0, "-6"},
+		{"2^3!", false, 0, "64"},
+		{"3!^2", false, 0, "36"},
+		{"3!!", false, 0, "720"},
+		{"2*3! + 1", false, 0, "13"},
+		{"25!", false, 0, "15511210043330985984000000"},
 		// B: falls back to float when not an exact integer
 		{"7/2", false, 0, "3.5"},
 		{"2^-1", false, 0, "0.5"},
@@ -99,7 +109,9 @@ func TestCalc(t *testing.T) {
 			t.Errorf("%s (digits=%d) = %s, want %s", c.expr, c.digits, got, c.want)
 		}
 	}
-	if _, err := Calc("1/0", false, 0); err == nil {
-		t.Error("1/0: expected error")
+	for _, bad := range []string{"1/0", "(-1)!", "2.5!", "!3"} {
+		if _, err := Calc(bad, false, 0); err == nil {
+			t.Errorf("%s: expected error", bad)
+		}
 	}
 }

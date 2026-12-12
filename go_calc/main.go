@@ -40,7 +40,7 @@ type rpcResponse struct {
 // Kept short on purpose: this text is sent to the model's context.
 var calcTool = map[string]any{
 	"name": "calc",
-	"description": "Evaluate math expressions. Ops: + - * / % ^ (). " +
+	"description": "Evaluate math expressions. Ops: + - * / % ^ ! (). " +
 		"Funcs: sin cos tan asin acos atan atan2 sinh cosh tanh sqrt cbrt " +
 		"ln log(x[,base]) log10 log2 exp pow abs floor ceil round trunc min max hypot fact rad deg. " +
 		"Consts: pi e tau phi. Trig uses radians unless deg=true. Pure-integer expressions are exact.",

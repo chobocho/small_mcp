@@ -33,12 +33,12 @@ claude mcp add --transport http calc http://localhost:9908/mcp
 - `digits`: 유효숫자 1~17 (기본 15)
 
 ## 정밀도
-- 정수 리터럴과 `+ - * / % ^ fact abs pow min max`만으로 된 식은 `math/big`으로 **정확한 정수** 계산
+- 정수 리터럴과 `+ - * / % ^ ! fact abs pow min max`만으로 된 식은 `math/big`으로 **정확한 정수** 계산
   (예: `fact(25)` → `15511210043330985984000000`, 결과 4096비트 초과 시 float로 전환)
 - 그 외는 float64 (유효숫자 약 15~17자리), `digits`로 표시 자릿수 지정
 - 덧셈/뺄셈 상쇄 오차와 삼각함수 영점 오차는 피연산자 크기 대비 상대 기준으로 0 처리
   (`sin(pi)` → 0, `0.1+0.2-0.3` → 0, 단 `1e-15` 같은 정상 값은 유지)
 
-연산자: `+ - * / % ^ ( )`
+연산자: `+ - * / % ^ ! ( )` (`!`는 후위 팩토리얼: `10!`, `(2+3)!`, `-3!` = -6, `2^3!` = 64)
 함수: `sin cos tan asin acos atan atan2 sinh cosh tanh asinh acosh atanh sqrt cbrt ln log(x[,base]) log10 log2 exp pow abs floor ceil round trunc sign min max hypot fact rad deg`
 상수: `pi e tau phi inf`

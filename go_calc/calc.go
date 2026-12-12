@@ -36,7 +36,8 @@ type callNode struct {
 //   expr   := term (('+' | '-') term)*
 //   term   := unary (('*' | '/' | '%') unary)*
 //   unary  := ('-' | '+') unary | power
-//   power  := atom ('^' unary)?          // right-assoc, -2^2 = -4
+//   power  := postfix ('^' unary)?       // right-assoc, -2^2 = -4
+//   postfix := atom '!'*                 // factorial: -3! = -6, 2^3! = 64
 //   atom   := number | ident | ident '(' args ')' | '(' expr ')'
 // ---------------------------------------------------------------------------
 
@@ -127,7 +128,7 @@ func (p *parser) unary() (node, error) {
 }
 
 func (p *parser) power() (node, error) {
-	base, err := p.atom()
+	base, err := p.postfix()
 	if err != nil {
 		return nil, err
 	}
@@ -140,6 +141,20 @@ func (p *parser) power() (node, error) {
 		return &binNode{'^', base, exp}, nil
 	}
 	return base, nil
+}
+
+// postfix parses an atom followed by any number of '!' (factorial).
+// n! is the same node as fact(n), so it shares the exact-integer path.
+func (p *parser) postfix() (node, error) {
+	n, err := p.atom()
+	if err != nil {
+		return nil, err
+	}
+	for p.peek() == '!' {
+		p.pos++
+		n = &callNode{"fact", []node{n}}
+	}
+	return n, nil
 }
 
 func (p *parser) atom() (node, error) {
